@@ -55,7 +55,10 @@ def import_class(classname):
             try:
                 mod = importlib.import_module(f'specula.data_objects.{modulename}')
             except ModuleNotFoundError:
-                mod = importlib.import_module(f'specula.display.{modulename}')
+                try:
+                    mod = importlib.import_module(f'specula.display.{modulename}')
+                except ModuleNotFoundError:
+                    mod = importlib.import_module(f'speculab.{modulename}')
     except ModuleNotFoundError:
         raise ImportError(f'Class {classname} must be defined in a file called {modulename}.py but it cannot be found')
 

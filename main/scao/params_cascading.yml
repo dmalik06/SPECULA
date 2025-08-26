@@ -1,0 +1,64 @@
+---
+
+main:
+  class:             'SimulParams'
+  root_dir:          './calib/cascading'         # Root directory for calibration manager  
+  pixel_pupil:       160                    # Linear dimension of pupil phase array
+  pixel_pitch:       0.05                   # [m] Pitch of the pupil phase array
+  total_time:        0.010                  # [s] Total simulation running time
+  time_step:         0.001                  # [s] Simulation time step
+
+#server:
+#  class:             'DisplayServer'
+#  host:              '0.0.0.0'              # Listen on all interfaces
+#  port:              3000                   # Use zero for auto-selection
+
+shs:
+  class:             'PlicoInterferometer'
+  host:              'localhost'
+  port:              7300
+  outputs: ['out_slopes']
+
+modalrec:
+  class:            'Modalrec'
+  nmodes:           700
+  recmat_object:      'cascading_hadamard_rec_700'         # reconstruction matrix tag
+  inputs:
+    in_slopes:        'shs.out_slopes'
+  outputs:  ['out_modes']
+
+control:
+  class:             'Integrator'
+  simul_params_ref:  'main'
+  delay:             2                      # Total temporal delay in time steps
+  int_gain:          0.5  
+  inputs:
+      delta_comm: 'modalrec.out_modes'
+  outputs: ['out_commands']
+
+dm:
+  class:             'PlicoDM'
+  host:              'localhost'
+  port:              7010
+  m2c_data:          'C:\Users\labot\git\cascading\sandbox\20250217_160029\cmdMatrix'
+  inputs:
+    in_commands: 'control.out_commands'
+
+display:
+  class:  'PsfDisplay'
+  inputs:
+    psf: 'shs.out_wavefront'
+
+
+data_store:
+  class:             'DataStore'
+  store_dir:         './output'             # Data result directory: 'store_dir'/TN/
+  inputs:    
+    input_list: [ 'wavefront-shs.out_wavefront',
+                  'commands-pushpull.output']
+
+
+
+
+
+

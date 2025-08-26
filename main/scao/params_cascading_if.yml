@@ -1,0 +1,52 @@
+---
+
+main:
+  class:             'SimulParams'
+  root_dir:          './calib/SCAO'         # Root directory for calibration manager  
+  pixel_pupil:       160                    # Linear dimension of pupil phase array
+  pixel_pitch:       0.05                   # [m] Pitch of the pupil phase array
+  total_time:        0.010                  # [s] Total simulation running time
+  time_step:         0.001                  # [s] Simulation time step
+
+#server:
+#  class:             'DisplayServer'
+#  host:              '0.0.0.0'              # Listen on all interfaces
+#  port:              3000                   # Use zero for auto-selection
+
+pushpull:
+  class:     'PushPullGenerator'
+  nmodes:     820
+  amp:        0.2
+  outputs: ['output']
+
+dm:
+  class:             'PlicoDM'
+  host:              'localhost'
+  port:              7010
+  inputs:
+    in_commands: 'pushpull.output'
+
+shs:
+  class:             'PlicoInterferometer'
+  host:              'localhost'
+  port:              7300
+  outputs: ['out_wavefront']
+
+display:
+  class:  'PsfDisplay'
+  inputs:
+    psf: 'shs.out_wavefront'
+
+
+data_store:
+  class:             'DataStore'
+  store_dir:         './output'             # Data result directory: 'store_dir'/TN/
+  inputs:    
+    input_list: [ 'wavefront-shs.out_wavefront',
+                  'commands-pushpull.output']
+
+
+
+
+
+
